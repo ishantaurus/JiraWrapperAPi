@@ -1,0 +1,197 @@
+{
+  "info": {
+    "name": "Jira Wrapper API",
+    "description": "Postman collection for the .NET 4.8 Jira Wrapper API.\n\nBefore running requests:\n1. Set the `baseUrl` collection variable to your API host (e.g., https://localhost:44300).\n2. Set the `apiKey` collection variable to the value configured in Web.config -> ApiKey.\n3. Set the `jiraProjectKey` variable to a valid Jira project key in your instance.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "jira-wrapper-api-collection-v1"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://localhost:44300",
+      "description": "Base URL of the deployed Jira Wrapper API"
+    },
+    {
+      "key": "apiKey",
+      "value": "your-wrapper-api-secret-key",
+      "description": "Value of ApiKey in Web.config"
+    },
+    {
+      "key": "jiraProjectKey",
+      "value": "MYPROJ",
+      "description": "Jira project key to query"
+    },
+    {
+      "key": "jiraIssueKey",
+      "value": "MYPROJ-1",
+      "description": "Jira issue key for single-issue lookup"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Get Single Issue",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Api-Key",
+            "value": "{{apiKey}}",
+            "description": "Required – wrapper API authentication key"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/jira/issues/{{jiraIssueKey}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "jira", "issues", "{{jiraIssueKey}}"]
+        },
+        "description": "Retrieves a single Jira issue by its key (e.g., MYPROJ-1)."
+      },
+      "response": [
+        {
+          "name": "200 OK – Issue Found",
+          "status": "OK",
+          "code": 200,
+          "body": "{\n  \"id\": \"10042\",\n  \"key\": \"MYPROJ-1\",\n  \"self\": \"https://yourcompany.atlassian.net/rest/api/3/issue/10042\",\n  \"summary\": \"Fix login page null reference exception\",\n  \"description\": \"When a user navigates to /login without cookies the server throws a NullReferenceException.\",\n  \"status\": \"In Progress\",\n  \"issueType\": \"Bug\",\n  \"priority\": \"High\",\n  \"projectName\": \"My Project\",\n  \"projectKey\": \"MYPROJ\",\n  \"reporter\": \"Alice Smith\",\n  \"assignee\": \"Bob Jones\",\n  \"labels\": [\"backend\", \"critical\"],\n  \"created\": \"2024-01-15T09:00:00Z\",\n  \"updated\": \"2024-01-20T14:30:00Z\",\n  \"dueDate\": null\n}"
+        }
+      ]
+    },
+    {
+      "name": "2. Search Issues by JQL",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Api-Key",
+            "value": "{{apiKey}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/jira/issues/search?jql=project%20%3D%20{{jiraProjectKey}}%20AND%20status%20%3D%20%22In%20Progress%22&maxResults=10&startAt=0",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "jira", "issues", "search"],
+          "query": [
+            {
+              "key": "jql",
+              "value": "project = {{jiraProjectKey}} AND status = \"In Progress\" ORDER BY created DESC",
+              "description": "JQL query – URL-encode special characters when sending"
+            },
+            {
+              "key": "maxResults",
+              "value": "10",
+              "description": "1–100 results per page"
+            },
+            {
+              "key": "startAt",
+              "value": "0",
+              "description": "Zero-based pagination offset"
+            }
+          ]
+        },
+        "description": "Searches issues using a JQL query with pagination support."
+      }
+    },
+    {
+      "name": "3. Search Issues by JQL with Field Filtering",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Api-Key",
+            "value": "{{apiKey}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/jira/issues/search?jql=project%20%3D%20{{jiraProjectKey}}&maxResults=25&fields=summary,status,assignee,priority",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "jira", "issues", "search"],
+          "query": [
+            {
+              "key": "jql",
+              "value": "project = {{jiraProjectKey}}"
+            },
+            {
+              "key": "maxResults",
+              "value": "25"
+            },
+            {
+              "key": "fields",
+              "value": "summary,status,assignee,priority",
+              "description": "Comma-separated fields to return (reduces payload size)"
+            }
+          ]
+        },
+        "description": "Search issues but restrict the returned fields to reduce response size."
+      }
+    },
+    {
+      "name": "4. Get All Issues for a Project",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Api-Key",
+            "value": "{{apiKey}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/jira/projects/{{jiraProjectKey}}/issues?maxResults=50&startAt=0",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "jira", "projects", "{{jiraProjectKey}}", "issues"],
+          "query": [
+            {
+              "key": "maxResults",
+              "value": "50"
+            },
+            {
+              "key": "startAt",
+              "value": "0"
+            }
+          ]
+        },
+        "description": "Retrieves all issues for the specified project, ordered by creation date descending."
+      }
+    },
+    {
+      "name": "5. Get Project Issues with JQL Filter",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "X-Api-Key",
+            "value": "{{apiKey}}"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/jira/projects/{{jiraProjectKey}}/issues?additionalJql=status%20%3D%20%22To%20Do%22%20AND%20priority%20%3D%20High&maxResults=20",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "jira", "projects", "{{jiraProjectKey}}", "issues"],
+          "query": [
+            {
+              "key": "additionalJql",
+              "value": "status = \"To Do\" AND priority = High",
+              "description": "Additional JQL appended to the project filter"
+            },
+            {
+              "key": "maxResults",
+              "value": "20"
+            }
+          ]
+        },
+        "description": "Get high-priority To Do issues for a specific project."
+      }
+    },
+    {
+      "name": "6. Missing API Key (expect 401)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/jira/issues/{{jiraIssueKey}}",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "jira", "issues", "{{jiraIssueKey}}"]
+        },
+        "description": "Demonstrates the 401 Unauthorized response when the X-Api-Key header is omitted."
+      }
+    }
+  ]
+}
